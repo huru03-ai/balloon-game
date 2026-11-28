@@ -100,6 +100,26 @@ transition:width .4s var(--ease),margin .4s var(--ease),opacity .25s,background 
 .status{text-align:center;font:400 18px/1.3 "Jua",sans-serif;margin-top:12px;min-height:24px}
 .row2{display:flex;gap:8px;margin-top:12px}.row2>*{flex:1}
 .over{text-align:center;margin-top:12px;display:none}.over.on{display:block;animation:in .5s var(--ease)}
+.rps{position:absolute;inset:0;z-index:6;display:none;place-items:center;text-align:center;border-radius:26px;background:var(--card);backdrop-filter:blur(8px);padding:14px}
+.rps.on{display:grid;animation:in .4s var(--ease)}
+.rpsBtns{display:flex;gap:10px;justify-content:center;margin:12px 0 8px}
+.rpsBtns button{width:76px;height:76px;border-radius:50%;color:#fff;font:400 22px/1 "Jua",sans-serif;box-shadow:0 10px 18px -10px rgba(0,0,0,.4)}
+.rpsBtns button:nth-child(1){background:linear-gradient(135deg,#ff6f91,#ff4d6d)}.rpsBtns button:nth-child(2){background:linear-gradient(135deg,#ffb347,#ff9f1c)}.rpsBtns button:nth-child(3){background:linear-gradient(135deg,#6aa8ff,#3f86ff)}
+.rpsBtns button:not(:disabled):hover{transform:translateY(-3px) rotate(-4deg)}
+.rpsBtns button:disabled{opacity:.35}
+.rpsBtns button.pick{opacity:1;box-shadow:0 0 0 4px var(--ink)}
+.rpsRes{min-height:52px;font:400 19px/1.35 "Jua",sans-serif}
+.rpsRes b{display:inline-block;animation:cp .5s var(--spring)}
+.taunt{position:fixed;z-index:35;max-width:60vw;text-align:center;pointer-events:none;white-space:nowrap;
+background:#fff;color:#2b2440;border-radius:24px;padding:12px 22px;font:400 clamp(24px,7vw,32px)/1.2 "Jua",sans-serif;box-shadow:0 16px 40px -16px rgba(0,0,0,.45);animation:tt 2.4s var(--spring) forwards}
+.taunt.opp{transform-origin:70% 0;translate:-50% 0}.taunt.me{transform-origin:30% 100%;translate:-50% -100%}
+.taunt.opp::after{content:"";position:absolute;right:26px;top:-14px;border:11px solid transparent;border-bottom:15px solid #fff;border-top:0}
+.taunt.me::after{content:"";position:absolute;left:26px;bottom:-14px;border:11px solid transparent;border-top:15px solid #fff;border-bottom:0}
+@keyframes tt{0%{transform:scale(.3) rotate(-8deg);opacity:0}12%{transform:scale(1.1) rotate(3deg);opacity:1}18%,30%{transform:rotate(-4deg)}24%,36%{transform:rotate(4deg)}42%,85%{transform:none;opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.tauntBox{margin-top:12px;display:none}.tauntBox.on{display:block}
+.tauntBox p{margin:0 0 8px;font:400 17px/1.3 "Jua",sans-serif}
+.tauntBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tauntBtns button{border-radius:999px;padding:0 16px;background:linear-gradient(135deg,#ffe066,#ffb347);color:#5b3a00;font:400 16px/1 "Jua",sans-serif;box-shadow:0 8px 16px -10px #ff9f1c}
 .wait{position:absolute;inset:0;z-index:5;display:none;place-items:center;text-align:center;border-radius:26px;background:var(--card);backdrop-filter:blur(8px);padding:16px}
 .wait.on{display:grid}
 .code{font:400 46px/1 "Jua",sans-serif;letter-spacing:.12em;color:#7c6bff;margin:6px 0}
@@ -133,7 +153,7 @@ details ol{padding-left:20px;margin:8px 0 2px}details li{margin-bottom:4px}
 <section id="home" class="screen on">
   <div class="deco" id="deco" aria-hidden="true"></div>
   <h1>풍선 색깔게임</h1>
-  <p style="text-align:center;margin:0 0 14px;color:var(--sub)">상대 풍선은 까맣게 가려져 있어요. 색을 외쳐서 상대 풍선을 먼저 다 터뜨리면 승리!</p>
+  <p style="text-align:center;margin:0 0 14px;color:var(--sub)">상대 풍선은 전부 까맣게 가려져 있어요. 색을 외쳐서 상대 풍선을 먼저 다 터뜨리면 승리!</p>
   <div class="card stack">
     <div><label for="nick">내 이름</label><input id="nick" maxlength="8" placeholder="예: 후르" autocomplete="off"></div>
     <button class="big b1" id="goCpu">컴퓨터랑 하기</button>
@@ -143,17 +163,17 @@ details ol{padding-left:20px;margin:8px 0 2px}details li{margin-bottom:4px}
     <div class="note">친구에게 이 페이지 주소를 보내고, 한 사람이 방을 만들어 코드를 알려주면 돼요. 로그인은 필요 없어요.</div>
   </div>
   <details class="card"><summary>게임 규칙</summary><ol>
-    <li>각자 풍선 15개(5색 × 3개)의 순서를 몰래 정해요. 먼저 놓은 풍선이 맨 앞이에요.</li>
-    <li>번갈아 가며 색을 외쳐요. "노랑까지 치워!"라고 하면 <b>상대가</b> 자기 줄 맨 앞부터 처음 나오는 노랑 풍선까지 모두 터뜨려요.</li>
-    <li>그 색이 상대 줄에 없으면 꽝! 터진 풍선은 색이 공개되니까 상대 남은 색을 추리해 보세요.</li>
-    <li>상대 풍선을 먼저 모두 터뜨리면 승리!</li>
+    <li>풍선 15개를 몰래 세워요. 색마다 최대 4개예요. 먼저 놓은 풍선이 맨 앞이에요.</li>
+    <li>가위바위보로 먼저 할 사람을 정해요.</li>
+    <li>번갈아 "노랑까지 치워!"라고 외치면, 상대 줄 맨 앞부터 처음 나오는 노랑까지 터져요. 바로 뒤에 붙은 노랑도 같이 터져요.</li>
+    <li>없는 색이면 꽝! 상대 풍선을 먼저 다 터뜨리면 승리!</li>
   </ol></details>
 </section>
 
 <section id="setup" class="screen">
   <div class="top"><h2>내 풍선 순서 정하기</h2><span class="tag" id="setupTag" hidden></span></div>
   <div class="card">
-    <p style="margin:0 0 8px;color:var(--sub);font-size:15px">색을 눌러 하나씩 놓거나 랜덤을 눌러요. 놓인 풍선을 꾹 눌러 끌면 자리를 옮길 수 있고, 두 개를 차례로 톡톡 누르면 서로 자리가 바뀌어요. 맨 앞 풍선이 제일 먼저 터져요.</p>
+    <p style="margin:0 0 8px;color:var(--sub);font-size:15px">색을 눌러 하나씩 놓거나 랜덤을 눌러요. 색마다 최대 4개예요. 같은 색을 붙여 두면 한꺼번에 터지니 조심! 놓인 풍선을 꾹 눌러 끌면 자리를 옮길 수 있고, 두 개를 차례로 톡톡 누르면 서로 자리가 바뀌어요. 맨 앞 풍선이 제일 먼저 터져요.</p>
     <div class="line" id="lineSetup"></div>
     <div class="pal" id="pal"></div>
     <div class="row2"><button class="ghost" id="undo">되돌리기</button><button class="ghost" id="shuf">랜덤</button><button class="ghost" id="clr">비우기</button></div>
@@ -168,6 +188,10 @@ details ol{padding-left:20px;margin:8px 0 2px}details li{margin-bottom:4px}
     <div class="bar"><i id="barOpp"></i></div>
     <div class="line" id="lineOpp"></div>
     <div class="tray" id="trayOpp"></div>
+    <div class="rps" id="rps"><div>
+      <div class="jua" style="font-size:22px">가위바위보로 선공 정하기!</div>
+      <div class="rpsBtns" id="rpsBtns"><button data-p="s">가위</button><button data-p="r">바위</button><button data-p="p">보</button></div>
+      <div class="rpsRes" id="rpsRes"></div></div></div>
     <div class="wait" id="wait"><div><div style="color:var(--sub)">방 코드</div><div class="code" id="waitCode">0000</div><div id="waitTxt">친구가 이 코드로 들어오면 시작돼요</div><div class="dots" style="margin-top:10px"><i></i><i></i><i></i></div></div></div>
   </div>
   <div class="mid"><div class="cap" aria-live="polite"><b id="cap">준비!</b><span id="capSub">풍선을 터뜨려라</span></div></div>
@@ -179,17 +203,17 @@ details ol{padding-left:20px;margin:8px 0 2px}details li{margin-bottom:4px}
   </div>
   <div class="status" id="status"></div>
   <div class="calls" id="calls"></div>
-  <div class="over" id="over"><div class="row2"><button class="big b1" id="again">한 판 더</button><button class="big b2" id="toHome">처음으로</button></div></div>
+  <div class="over" id="over"><div class="tauntBox" id="tauntBox"><p id="tauntTitle">약올리기!</p><div class="tauntBtns" id="tauntBtns"></div></div><div class="row2"><button class="big b1" id="again">한 판 더</button><button class="big b2" id="toHome">처음으로</button></div></div>
   <div class="row2" id="leaveRow"><button class="ghost" id="quit">게임 나가기</button></div>
 </section>
 </main>
 <script>
 {
 const C=[{k:'r',n:'빨강',c:'#ff4d6d'},{k:'b',n:'파랑',c:'#3f86ff'},{k:'y',n:'노랑',c:'#ffc800'},{k:'g',n:'초록',c:'#2fc76a'},{k:'p',n:'보라',c:'#9b6bff'}];
-const EACH=3,TOTAL=15,VALID=/^[rbygp]*$/;
+const CAP=4,TOTAL=15,VALID=/^[rbygp]*$/;
 const $=id=>document.getElementById(id);
 const col=k=>C.find(x=>x.k===k)||C[0];
-const cut=(row,k)=>{const i=row.indexOf(k);return i<0?0:i+1};
+const cut=(row,k)=>{let i=row.indexOf(k);if(i<0)return 0;i++;while(i<row.length&&row[i]===k)i++;return i}; // 외친 색 바로 뒤에 붙은 같은 색도 연쇄로 터짐
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -238,7 +262,7 @@ let mode='cpu',myName='나',oppName='컴퓨터',myRow=[],dispMine=[],dispOpp=[],
 function enqueue(fn){qn++;q=q.then(fn).catch(()=>{}).then(()=>{qn--;render()})}
 
 let anim=0;
-async function popSeq(side,colors){
+async function popSeq(side,colors,nextFront){
   anim++;
   const line=$(side==='me'?'lineMe':'lineOpp'),els=[...line.children].slice(0,colors.length);
   const words=['펑!','팡!','빵!','뻥!','퍽!'];
@@ -256,7 +280,7 @@ async function popSeq(side,colors){
   const n=colors.length,[px,py]=center($(side==='me'?'pMe':'pOpp'));
   if(n>=6)boom(px,py,'풍선 폭풍!!','#ff4d6d',true);else if(n>=4)boom(px,py,`${n}연속 대박!`,'#ff9f1c',true);else if(n>=2)boom(px,py,`${n}연속!`,'#9b6bff',true);
   if(n>=3)shake(n>=5?2:1);if(n>=5){flash(col(colors[n-1]).c);rain()}
-  if(side==='me')dispMine=dispMine.slice(n);else dispOpp=dispOpp.slice(n);
+  if(side==='me')dispMine=dispMine.slice(n);else{dispOpp=dispOpp.slice(n);if(nextFront&&dispOpp.length)dispOpp[0]=nextFront}
   anim--;render();
 }
 async function miss(side){
@@ -266,24 +290,41 @@ async function miss(side){
 }
 function announce(who,k){const c=col(k);setCap(`${c.n}까지 치워!`,c.c,`${who}의 외침`);glow(c.c);sfx.call()}
 
+const WIN_W=['바부','몽총이','메롱'],LOSE_W=['흥','다시해','힝'],WORDS=WIN_W.concat(LOSE_W);
+let lastTaunt=0,tauntCool=0;
+const bubbles={me:null,opp:null};
+function showTaunt(txt,side){ // side: 'me' = 내 카드 위, 'opp' = 상대 카드 아래
+  if(bubbles[side])bubbles[side].remove();
+  const r=$(side==='me'?'pMe':'pOpp').getBoundingClientRect(),d=document.createElement('div');
+  d.className='taunt '+side;d.textContent=txt;
+  if(side==='me'){d.style.left=Math.min(r.left+90,innerWidth-80)+'px';d.style.top=(r.top-8)+'px'}
+  else{d.style.left=Math.max(r.right-90,80)+'px';d.style.top=(r.bottom+8)+'px'}
+  document.body.appendChild(d);bubbles[side]=d;
+  if(side==='opp'){tone(160,.35,'sawtooth',.12,0,90);tone(220,.25,'square',.06,.12,140)}else{tone(500,.12,'triangle',.12,0,800);tone(700,.12,'triangle',.1,.1,1000)}
+  setTimeout(()=>{d.remove();if(bubbles[side]===d)bubbles[side]=null},2500)}
+function sendTaunt(i){
+  if(Date.now()<tauntCool)return;tauntCool=Date.now()+1000;audio();
+  showTaunt(WORDS[i],'me');
+  if(mode==='cpu'){const iWon=i<WIN_W.length;setTimeout(()=>showTaunt(rnd(iWon?LOSE_W:WIN_W),'opp'),1300)}
+  else{me.taunt=(me.taunt||0)+1;me.tauntI=i;pub()}}
 function tray(arr){return arr.length?'터진 풍선 '+arr.map(k=>`<s style="--c:${col(k).c}"></s>`).join(''):'아직 터진 풍선 없음'}
 function canCall(){if(over||busy||qn)return false;return mode==='cpu'?turn==='me':onlineMyTurn()}
 function render(){
   $('nmMe').textContent=myName+' (나)';$('nmOpp').textContent=oppName;
   if(!anim){$('lineMe').innerHTML=dispMine.map((k,i)=>balHTML(k,i,{front:i===0&&!over})).join('');
-  $('lineOpp').innerHTML=dispOpp.map((k,i)=>balHTML(k,i,{front:i===0&&!over})).join('');}
+  $('lineOpp').innerHTML=dispOpp.map((k,i)=>balHTML(k,i)).join('');}
   $('ctMe').innerHTML=`남은 <em>${dispMine.length}</em>개`;$('ctOpp').innerHTML=`남은 <em>${dispOpp.length}</em>개`;
   $('barMe').style.width=(TOTAL-dispMine.length)/TOTAL*100+'%';$('barOpp').style.width=(TOTAL-dispOpp.length)/TOTAL*100+'%';
   $('trayMe').innerHTML=tray(myPopped);$('trayOpp').innerHTML=tray(oppPopped);
   const can=canCall(),myT=mode==='cpu'?turn==='me':onlineMyTurn();
   $('pMe').classList.toggle('active',!over&&!myT);$('pOpp').classList.toggle('active',!over&&myT);
-  const left=k=>EACH-oppPopped.filter(x=>x===k).length;
-  $('calls').innerHTML=C.map(x=>`<button data-k="${x.k}" style="--c:${x.c}"${can?'':' disabled'}><sup>${left(x.k)}</sup>${x.n}<small>까지 치워!</small></button>`).join('');
+  $('calls').innerHTML=C.map(x=>`<button data-k="${x.k}" style="--c:${x.c}"${can?'':' disabled'}>${x.n}<small>까지 치워!</small></button>`).join('');
   $('calls').style.display=over?'none':'';
   $('over').classList.toggle('on',over);$('leaveRow').style.display=over?'none':'';
   if(!over)$('status').textContent=statusText();
 }
 function statusText(){
+  if(turn==='rps'||turn===null)return '가위바위보로 선공을 정해요';
   if(mode==='cpu')return turn==='me'?(busy?'':'내 차례! 상대 풍선 색을 외쳐요'):'컴퓨터가 고민 중…';
   const o=getOpp();
   if(!o)return '친구를 기다리는 중…';
@@ -292,13 +333,29 @@ function statusText(){
   return onlineMyTurn()?'내 차례! 상대 풍선 색을 외쳐요':(me.calls.length>o.hits.length?'친구가 풍선을 터뜨리는 중…':`${oppName} 차례예요`);
 }
 function startView(){over=false;busy=false;dispMine=myRow.slice();dispOpp=Array(TOTAL).fill(null);myPopped=[];oppPopped=[];setCap('준비!','#9b6bff','풍선을 터뜨려라');show('game');render()}
-async function endGame(win){
+async function endGame(res){
   if(over)return;over=true;render();
-  if(win){setCap('승리!','#2fc76a','상대 풍선을 모두 터뜨렸어요');sfx.win();rain();fireworks()}
-  else{setCap('아쉽게 패배…','#ff4d6d','내 풍선이 먼저 다 터졌어요');sfx.lose()}
-  $('status').textContent=win?'축하해요! 한 판 더 할까요?':'다음엔 이길 수 있어요!';
+  const win=res==='win',base=win?0:WIN_W.length;
+  $('tauntBox').classList.add('on');$('tauntTitle').textContent=win?'약올리기!':'받아치기!';
+  $('tauntBtns').innerHTML=(win?WIN_W:LOSE_W).map((t,i)=>`<button data-i="${base+i}">${t}</button>`).join('');
+  if(res==='win'){setCap('승리!','#2fc76a','상대 풍선을 모두 터뜨렸어요');sfx.win();rain();fireworks()}
+  else{setCap('아쉽게 패배…','#ff4d6d','내 풍선이 먼저 다 터졌어요');sfx.lose();
+    if(mode==='cpu')setTimeout(()=>showTaunt(rnd(WIN_W),'opp'),1600)}
+  $('status').textContent=res==='win'?'축하해요! 진 사람을 약올려 보세요':'다음엔 이길 수 있어요! 받아쳐 보세요';
 }
 function revealOpp(row){if(!row)return;dispOpp=row.slice(0,dispOpp.length);render()}
+
+// ---------- 가위바위보 ----------
+const RPS={s:'가위',r:'바위',p:'보'},BEAT={r:'s',s:'p',p:'r'};
+function rpsWinner(a,b){ // a=내 기록, b=상대 기록 (한 판씩 이어서). 비기면 다음 판
+  for(let i=0;i<Math.min(a.length,b.length);i++){if(a[i]===b[i])continue;return BEAT[a[i]]===b[i]?'me':'opp'}return null}
+function rpsTies(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i}
+function showRps(on,canPick,res,myPick){
+  $('rps').classList.toggle('on',on);if(!on)return;
+  $('rpsBtns').querySelectorAll('button').forEach(b=>{b.disabled=!canPick;b.classList.toggle('pick',!canPick&&b.dataset.p===myPick)});
+  if(res!==undefined)$('rpsRes').innerHTML=res;
+}
+function rpsLine(mine,theirs){return `<b>${myName} ${RPS[mine]}</b> vs <b>${oppName} ${RPS[theirs]}</b>`}
 
 // ---------- setup ----------
 let afterSetup=null;
@@ -308,7 +365,7 @@ function renderLine(added){
 }
 function renderSetup(added){
   renderLine(added);
-  $('pal').innerHTML=C.map(x=>{const n=EACH-myRow.filter(k=>k===x.k).length;return `<button data-k="${x.k}"${n?'':' disabled'}><div class="bal" style="--c:${x.c}"></div>${x.n} ×${n}</button>`}).join('');
+  $('pal').innerHTML=C.map(x=>{const u=myRow.filter(k=>k===x.k).length;return `<button data-k="${x.k}"${u<CAP?'':' disabled'}><div class="bal" style="--c:${x.c}"></div>${x.n} ${u}/${CAP}</button>`}).join('');
   $('done').disabled=myRow.length!==TOTAL;$('done').textContent=myRow.length===TOTAL?'배치 완료!':`${TOTAL-myRow.length}개 더 놓아 주세요`;
 }
 function goSetup(tag,cb){myRow=[];sel=null;afterSetup=cb;$('setupTag').hidden=!tag;if(tag)$('setupTag').innerHTML=tag;renderSetup();show('setup')}
@@ -330,31 +387,56 @@ const endDrag=e=>{if(!drag)return;const d=drag;drag=null;
 ls.addEventListener('pointerup',endDrag);ls.addEventListener('pointercancel',e=>{if(drag&&drag.ghost)drag.ghost.remove();drag=null;renderSetup()});
 $('undo').onclick=()=>{sel=null;myRow.pop();sfx.tap();renderSetup()};
 $('clr').onclick=()=>{sel=null;myRow=[];sfx.tap();renderSetup()};
-$('shuf').onclick=()=>{audio();sel=null;myRow=shuffle(C.flatMap(x=>Array(EACH).fill(x.k)));sfx.blow();renderSetup()};
+$('shuf').onclick=()=>{audio();sel=null;myRow=cpuArrange();sfx.blow();renderSetup()};
 $('done').onclick=()=>{if(myRow.length===TOTAL&&afterSetup){sfx.call();afterSetup()}};
 
 // ---------- computer mode ----------
 let cpuRow=[];
-function cpuArrange(){const ks=C.map(x=>x.k);return Math.random()<.5?[0,1,2].flatMap(()=>shuffle(ks)):shuffle(ks.flatMap(k=>Array(EACH).fill(k)))}
-function cpuPick(){ // 컴퓨터는 내 줄 순서를 모름: 터진 풍선으로 남은 색 개수만 보고 추리
-  const left=dispMine.length,cand=C.map(x=>({k:x.k,n:EACH-myPopped.filter(k=>k===x.k).length})).filter(x=>x.n>0);
-  if(Math.random()<.3)return rnd(cand).k;
-  cand.forEach(x=>x.s=(left+1)/(x.n+1)+Math.random()*1.5);return cand.sort((a,b)=>b.s-a.s)[0].k}
-function startCpu(){mode='cpu';oppName='컴퓨터';cpuRow=cpuArrange();turn=Math.random()<.5?'me':'opp';$('gameTag').textContent='컴퓨터 대전';$('wait').classList.remove('on');startView();
-  setCap(turn==='me'?'내가 먼저!':'컴퓨터 먼저!','#ff9f1c','선공 결정');if(turn==='opp')setTimeout(cpuMove,1100)}
+function cpuArrange(){ // 여러 배치 스타일 중 하나 (색마다 최대 4개)
+  const ks=shuffle(C.map(x=>x.k)),t=Math.random();let cnt;
+  if(t<.3)cnt=[4,4,4,3,0];                 // 색을 몰아서
+  else if(t<.55)cnt=[3,3,3,3,3];           // 골고루
+  else{do{cnt=ks.map(()=>Math.floor(Math.random()*5))}while(cnt.reduce((a,b)=>a+b,0)!==TOTAL)} // 들쭉날쭉
+  let row=ks.flatMap((k,i)=>Array(cnt[i]).fill(k));
+  if(t>=.3&&t<.4){const o=ks.slice();row=Array.from({length:TOTAL},(_,i)=>o[i%5])} // 돌려가며
+  else row=shuffle(row);
+  return row}
+let cpuAbsent=new Set(),tMe=0,tOpp=0;
+function cpuPick(){ // 컴퓨터도 내 줄은 못 봄: 터진 풍선·꽝 정보로만 추리
+  const L=myRow.length,allowed=C.map(x=>x.k).filter(k=>!cpuAbsent.has(k));
+  const capl={};C.forEach(x=>capl[x.k]=CAP-myPopped.filter(k=>k===x.k).length);
+  const score={};allowed.forEach(k=>score[k]=0);let m=0;
+  for(let t=0;t<160;t++){const cl=Object.assign({},capl),row=[];let ok=true;
+    for(let i=0;i<L&&ok;i++){const ch=allowed.filter(k=>cl[k]>0);if(!ch.length){ok=false;break}const k=rnd(ch);row.push(k);cl[k]--}
+    if(!ok)continue;m++;allowed.forEach(k=>score[k]+=cut(row,k))}
+  if(!m||Math.random()<.2)return rnd(allowed);
+  return allowed.slice().sort((a,b)=>score[b]-score[a]+(Math.random()-.5)*m*.6)[0]}
+function startCpu(){mode='cpu';oppName='컴퓨터';cpuRow=cpuArrange();cpuAbsent=new Set();tMe=0;tOpp=0;turn=null;$('gameTag').textContent='컴퓨터 대전';$('wait').classList.remove('on');startView();
+  setCap('가위바위보!','#ff9f1c','이기는 사람이 먼저');showRps(true,true,'하나를 골라요');render()}
+async function rpsCpu(p){
+  audio();const c=rnd(['s','r','p']);showRps(true,false,'가위… 바위… 보!',p);sfx.tap();await sleep(650);
+  if(p===c){showRps(true,true,rpsLine(p,c)+'<br>다시!');sfx.miss();return}
+  const iWin=BEAT[p]===c;showRps(true,false,rpsLine(p,c)+'<br>'+(iWin?'내가 먼저!':'컴퓨터가 먼저!'),p);(iWin?sfx.win:sfx.lose)();
+  await sleep(1300);showRps(false);turn=iWin?'me':'opp';setCap(iWin?'내가 먼저!':'컴퓨터 먼저!','#ff9f1c','선공 결정');render();
+  if(!iWin)setTimeout(cpuMove,900)}
+function cpuCheck(){ // 먼저 다 터뜨린 사람이 승리
+  const iClr=!cpuRow.length,cClr=!myRow.length;
+  if(!iClr&&!cClr)return false;
+  revealOpp(cpuRow);endGame(iClr?'win':'lose');return true}
 async function cpuMove(){
   if(over)return;busy=true;render();$('status').textContent='컴퓨터가 고민 중…';await sleep(900);
   const k=cpuPick();announce('컴퓨터',k);await sleep(700);
   const n=cut(myRow,k),colors=myRow.slice(0,n);myRow=myRow.slice(n);
-  if(n)await popSeq('me',colors);else await miss('me');
-  if(!myRow.length){revealOpp(cpuRow);return endGame(false)}
+  if(n)await popSeq('me',colors);else{cpuAbsent.add(k);await miss('me')}
+  tOpp++;if(cpuCheck())return;
   turn='me';busy=false;render();
+  if(!cpuRow.length){/* 내 줄은 이미 끝났고 컴퓨터가 마지막 반격을 썼다면 위에서 끝남 */}
 }
 async function myCallCpu(k){
   busy=true;render();announce(myName,k);await sleep(700);
   const n=cut(cpuRow,k),colors=cpuRow.slice(0,n);cpuRow=cpuRow.slice(n);
   if(n)await popSeq('opp',colors);else await miss('opp');
-  if(!cpuRow.length)return endGame(true);
+  tMe++;if(cpuCheck())return;
   turn='opp';busy=false;render();await sleep(500);cpuMove();
 }
 
@@ -368,11 +450,13 @@ function getOpp(){
   const calls=typeof s.calls==='string'&&VALID.test(s.calls)?s.calls:'';
   const hits=Array.isArray(s.hits)?s.hits.filter(h=>typeof h==='string'&&VALID.test(h)):[];
   const row=typeof s.row==='string'&&VALID.test(s.row)?s.row.split(''):null;
-  return{name:String(s.name||'친구').slice(0,8),round:Number(s.round)||0,ready:!!s.ready,calls,hits,row}}
+  const rps=typeof s.rps==='string'&&/^[srp]*$/.test(s.rps)?s.rps.slice(0,30):'';
+  const taunt=Number(s.taunt)||0,tauntI=Math.max(0,Math.min(5,Number(s.tauntI)||0));
+  return{name:String(s.name||'친구').slice(0,8),round:Number(s.round)||0,ready:!!s.ready,calls,hits,row,rps,taunt,tauntI}}
 function onlineMyTurn(){
   if(mode!=='online'||over)return false;const o=getOpp();if(!o||o.round!==me.round||!o.ready||!me.ready)return false;
   if(me.hits.length!==o.calls.length||o.hits.length!==me.calls.length||shownHits!==me.calls.length)return false;
-  const iStart=me.role===(me.round%2===0?'host':'guest');
+  const w=rpsWinner(me.rps,o.rps);if(!w)return false;const iStart=w==='me';
   return iStart?me.calls.length===o.calls.length:o.calls.length===me.calls.length+1}
 function attach(cn){
   conn=cn;
@@ -386,7 +470,7 @@ function enterRoom(c,role){
   if(typeof Peer==='undefined'){$('homeMsg').textContent='연결 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
   closeNet();$('homeMsg').textContent=role==='host'?'방을 만드는 중…':'방에 들어가는 중…';
   const begin=()=>{$('homeMsg').textContent='';code=c;mode='online';
-    me={g:'cg',role,name:myName,round:0,ready:false,calls:'',hits:[],left:TOTAL,row:null};
+    me={g:'cg',role,name:myName,round:0,ready:false,calls:'',hits:[],rps:'',taunt:0,tauntI:0,left:TOTAL,row:null};
     beat=setInterval(pub,2500);newRound()};
   if(role==='host'){
     peer=new Peer(PID(c));
@@ -401,8 +485,8 @@ function enterRoom(c,role){
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
 }
 function newRound(){
-  shownHits=0;Object.assign(me,{ready:false,calls:'',hits:[],left:TOTAL,row:null});pub();
-  goSetup(`방 코드 <b>${code}</b>`,()=>{me.ready=true;pub();$('gameTag').innerHTML=`방 코드 <b>${code}</b>`;startView();sync()});
+  shownHits=0;lastTaunt=0;Object.assign(me,{ready:false,calls:'',hits:[],rps:'',taunt:0,left:TOTAL,row:null});pub();
+  goSetup(`방 코드 <b>${code}</b>`,()=>{me.ready=true;pub();$('gameTag').innerHTML=`방 코드 <b>${code}</b>`;turn='rps';startView();setCap('가위바위보!','#ff9f1c','이기는 사람이 먼저');sync()});
 }
 function sync(){
   const o=getOpp();
@@ -412,8 +496,21 @@ function sync(){
   $('wait').classList.toggle('on',waiting&&!over);
   $('waitCode').textContent=code;
   $('waitTxt').textContent=!o?(me.role==='host'?'친구가 이 코드로 들어오면 시작돼요':'친구와 연결하는 중…'):(o.round>me.round?'친구가 한 판 더를 눌렀어요!':'친구가 풍선을 배치하는 중…');
+  if(o&&o.round===me.round&&o.taunt>lastTaunt){lastTaunt=o.taunt;if(over)showTaunt(WORDS[o.tauntI]||WORDS[0],'opp')}
   if(over){if(o&&o.row&&o.round===me.round)revealOpp(o.row);else render();return}
-  if(waiting){render();return}
+  if(waiting){showRps(false);render();return}
+  // 가위바위보
+  const w=rpsWinner(me.rps,o.rps);
+  if(!w&&!over){
+    const t=rpsTies(me.rps,o.rps),can=me.rps.length===t;
+    const last=t>0?rpsLine(me.rps[t-1],o.rps[t-1])+'<br>다시!':'';
+    showRps(true,can,can?(last||'하나를 골라요'):'친구가 고르는 중…',me.rps[me.rps.length-1]);
+    if(turn!=='rps'){turn='rps';setCap('가위바위보!','#ff9f1c','이기는 사람이 먼저')}
+    render();return}
+  if(w&&turn==='rps'){
+    const i=rpsTies(me.rps,o.rps);turn='done';
+    showRps(true,false,rpsLine(me.rps[i],o.rps[i])+'<br>'+(w==='me'?'내가 먼저!':`${oppName} 먼저!`),me.rps[i]);(w==='me'?sfx.win:sfx.lose)();
+    setTimeout(()=>{showRps(false);setCap(w==='me'?'내가 먼저!':`${oppName} 먼저!`,'#ff9f1c','선공 결정');render()},1400)}
   // 친구가 외친 색 → 내 줄에서 터뜨리고 결과 알려주기
   while(me.hits.length<o.calls.length){
     const k=o.calls[me.hits.length],n=cut(myRow,k),colors=myRow.slice(0,n);myRow=myRow.slice(n);
@@ -428,14 +525,19 @@ function sync(){
   }
   enqueue(async()=>{
     if(over)return;
-    if(!myRow.length&&!dispMine.length){me.row='';pub();return endGame(false)}
-    if(!dispOpp.length){me.row=myRow.join('');pub();return endGame(true)}
+    const o2=getOpp();if(!o2)return;
+    const myClr=!myRow.length&&!dispMine.length,opClr=!dispOpp.length;
+    if(!myClr&&!opClr)return;
+    me.row=myRow.join('');pub();return endGame(opClr?'win':'lose');
   });
   render();
 }
+function rpsOnline(p){const o=getOpp();if(!o||rpsWinner(me.rps,o.rps)||me.rps.length!==rpsTies(me.rps,o.rps))return;audio();sfx.tap();me.rps+=p;pub();sync()}
 function myCallOnline(k){if(!onlineMyTurn())return;me.calls+=k;pub();announce(myName,k);render()}
 
 // ---------- wiring ----------
+$('rpsBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(mode==='cpu')rpsCpu(b.dataset.p);else rpsOnline(b.dataset.p)});
+$('tauntBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendTaunt(+b.dataset.i)});
 $('calls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!canCall())return;audio();const k=b.dataset.k;if(mode==='cpu')myCallCpu(k);else myCallOnline(k)});
 const nick=()=>{myName=($('nick').value.trim()||'나').slice(0,8);try{localStorage.setItem('cg-nick',myName)}catch(e){}};
 try{$('nick').value=localStorage.getItem('cg-nick')||''}catch(e){}
